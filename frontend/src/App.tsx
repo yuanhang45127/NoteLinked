@@ -99,7 +99,17 @@ export default function App() {
   if (gate === 'login') {
     return (
       <LoginGate
-        onOk={(u) => { setUser(u); proceed() }}
+        onOk={async (u) => {
+          setUser(u)
+          // 登录/注册成功后先探测部署令牌门：新浏览器可能还没输入过令牌，
+          // 直接放行会让全部数据请求并发吃 401（fail2ban 10 分钟 8 次 401 即封 IP）
+          try {
+            await api.settings()
+            proceed()
+          } catch (e: any) {
+            setGate(e?.code === 401 ? 'token' : 'ok')
+          }
+        }}
       />
     )
   }
