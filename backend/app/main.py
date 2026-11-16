@@ -180,7 +180,7 @@ def health():
 
 
 # ---------------- 访问令牌（部署到公网时用） ----------------
-# 设置环境变量 NOTEBOOK_TOKEN 后，所有 /api/*（除 /api/health）都需要携带令牌：
+# 设置环境变量 NOTEBOOK_TOKEN 后，所有 /api/*（除 /api/health 与注册登录类 /api/auth/* 接口）都需要携带令牌：
 #   请求头 X-Notebook-Token: <token>  或查询参数 ?token=<token>
 # 不设置则完全关闭校验（本地使用不受影响）。
 #
@@ -200,7 +200,7 @@ async def token_guard(request: Request, call_next):
         if (
             request.method != "OPTIONS"
             and path.startswith("/api")
-            and path not in ("/api/health", "/api/auth/status")
+            and path not in ("/api/health", "/api/auth/status", "/api/auth/login", "/api/auth/register", "/api/auth/email-code", "/api/auth/logout")
         ):
             if not (
                 _TRUSTED_MARKER
